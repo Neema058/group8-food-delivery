@@ -85,6 +85,7 @@ class FoodDeliveryTest {
     }
     @Test void ut15_futureAndDeactivatedDealsAreIgnored() {
         deals.create("Later", 20, days(1), days(2));
+        deals.create("Old", 20, days(-3), days(-1));
         deals.deactivate(deals.create("Off", 20, now, days(1)).getId());
         assertEquals(1000, deals.applyBestDeal(1000));
     }
