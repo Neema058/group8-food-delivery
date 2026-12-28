@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Group 8 Food Delivery Prototype</title>
+<meta name="claude:search" content="Clickable prototype of an online food delivery system with ordering, deals, complaints and refunds. Navy, gold and green screens for customer, manager, admin and rider.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+:root{--navy:#0B1F3A;--gold:#C9A227;--green:#146B5A;--bg:#F4F5F8;--card:#fff;--text:#0B1F3A;--line:#E3E6EC;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#08162B;--card:#112849;--text:#F6F3EA;--line:#27426A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:1.15rem}
+header span{color:var(--gold)} header a{color:#fff;font-size:.8rem;font-weight:600;text-decoration:none;border:1px solid #ffffff44;border-radius:20px;padding:4px 12px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav:empty{display:none}
+nav i{position:relative} nav em{position:absolute;top:-4px;margin-left:-6px;min-width:18px;border-radius:9px;background:#D93025;color:#fff;font:800 .7rem/18px system-ui}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--text);opacity:.55;font-size:.66rem;font-weight:600}
+nav a i{display:block;font-style:normal;font-size:1.3rem} nav a.on{opacity:1;color:var(--green);font-weight:800}
+main{max-width:520px;margin:auto;padding:16px 16px 100px}
+h2{font-size:1.35rem;font-weight:800;margin:6px 0 14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px #0b1f3a12;overflow:hidden}
+.hero{background:linear-gradient(135deg,var(--navy),#1d4470);color:#fff;border-radius:20px;padding:22px;margin-bottom:16px}
+.hero h1{margin:0 0 4px;font-size:1.5rem;line-height:1.25} .hero p{margin:0;color:#E9D48A}
+.cover{margin:-14px -14px 12px;height:96px;display:grid;place-items:center;font-size:3rem;background:linear-gradient(135deg,#F7E7B0,#E7B75B)}
+.item{display:flex;gap:12px;align-items:center} .item div{flex:1} .item small{display:block;color:var(--green);font-weight:800}
+.pic{width:60px;height:60px;border-radius:14px;display:grid;place-items:center;font-size:2rem;background:#F9EFC9}
+.deal{background:#FFF6D6;color:#0B1F3A;border:1px dashed var(--gold);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.tag{display:inline-block;background:#DDF2EC;color:#0F5446;border-radius:20px;padding:2px 12px;font-size:.78rem}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+input,select,textarea,button{width:100%;font:inherit;padding:12px 14px;margin:5px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+button{background:var(--green);border-color:var(--green);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.item button{width:auto;padding:8px 18px}
+#msg{position:fixed;left:16px;right:16px;bottom:88px;z-index:3;max-width:488px;margin:auto;background:var(--navy);color:#fff;border-left:5px solid var(--gold);border-radius:12px;padding:12px 16px;font-weight:600}
+#msg:empty{display:none}
+</style></head><body>
+<header><div>Group 8 <span>Food</span></div><a href="#login">Switch role</a></header><nav id="nav"></nav>
+<main><div id="msg" role="status"></div><div id="view"></div></main>
+<script>
+const H=36e5,$=i=>document.getElementById(i),v=i=>$(i).value.trim(),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let role='', cart=[], applied=null, when=null;
+const shops=['Zaiqa House','Desi Tadka','Slice Station'], approved=[0,1]; let shop=0;
+const menu=[['Chicken Karahi',900,0],['Beef Burger',450,0],['Cold Drink',120,0],['Daal Chawal',250,1],['Chicken Biryani',350,1],['Chicken Pizza',1100,2]];
+function openShop(i){if(cart.length&&menu[cart[0]][2]!=i)cart=[];shop=i;location.hash='menu'}
+function approve(){if(!approved.includes(2))approved.push(2);say('Restaurant approved')}
+const addresses=['Hostel: GCUF Boys Hostel'], complaints=[];
+const deals=[{t:'New Year Offer',p:20,s:Date.now()-H,e:Date.now()+240*H,on:true}];
+const orders=[{id:101,paid:850,status:'Delivered',at:Date.now()-2*H}];
+const active=d=>d.on&&Date.now()>=d.s&&Date.now()<=d.e;
+const sum=()=>cart.reduce((a,i)=>a+menu[i][1],0);
+const off=()=>Math.min(500,Math.max(0,...deals.filter(active).map(d=>Math.floor(sum()*d.p/100))));
+const box=h=>`<div class="box">${h}</div>`, btn=(t,f,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`;
+const inp=(i,p,t='text')=>`<input id="${i}" type="${t}" placeholder="${p}" aria-label="${p}">`;
+const sel=(i,a)=>`<select id="${i}">${a.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`;
+const tabs={Customer:['restaurants','menu','cart','addresses','orders','complaint'],Manager:['deals'],Admin:['admin'],Rider:['rider']};
+const screens={
+login:()=>'<div class="hero"><h1>Good food,<br>delivered to you</h1><p>Deals, quick ordering and fair refunds</p></div><div class="box"><h2>Log in or register</h2>'+inp('n','Name')+inp('ph','Phone')+inp('em','Email','email')+inp('pw','Password','password')+'</div><b>Demo: choose a role</b><div class="roles">'+Object.keys(tabs).map(r=>btn(r,`enter('${r}')`)).join('')+'</div>'+btn('Reset demo data',"try{localStorage.removeItem('g8')}catch(e){}location.hash='';location.reload()",'ghost'),
+restaurants:()=>'<h2>Restaurants</h2>'+approved.map(i=>box(`<div class="cover">${['🍲','🍛','🍕'][i]}</div><b>${shops[i]}</b><br><small>${['Karahi and burgers','Desi home food','Pizza'][i]}</small>`+btn('View menu',`openShop(${i})`))).join(''),
+menu:()=>`<h2>${shops[shop]}</h2>`+deals.filter(active).map(d=>`<div class="deal">🏷️ <b>${esc(d.t)}</b>: ${d.p}% off</div>`).join('')+menu.map((m,i)=>m[2]!=shop?'':box(`<div class="item"><span class="pic">${['🍲','🍔','🥤','🍛','🍗','🍕'][i]}</span><div><b>${m[0]}</b><small>Rs. ${m[1]}</small></div>${btn('Add',`cart.push(${i});say('Added to cart')`)}</div>`)).join(''),
+cart:()=>`<h2>Your cart (${cart.length} ${cart.length==1?'item':'items'})</h2>`+(cart.length?cart.map((i,k)=>box(`${menu[i][0]}, Rs. ${menu[i][1]}`+btn('Remove',`cart.splice(${k},1);draw()`,'ghost'))).join('')+(off()?box('Best deal applied automatically'):'')+box(`Subtotal Rs. ${sum()}<br>Discount Rs. ${off()}<br><b>Total Rs. ${sum()-off()}</b>`)+sel('ad',addresses)+sel('pm',['Cash on delivery','Online payment'])+'<label>Schedule (optional)</label>'+inp('dt','Delivery time','datetime-local')+btn('Place order','place()'):box('Your cart is empty. Add food from the menu.')),
+addresses:()=>'<h2>Saved addresses</h2>'+addresses.map((a,i)=>box(esc(a)+btn('Delete',`addresses.splice(${i},1);draw()`,'ghost'))).join('')+inp('na','Label and address')+btn('Save address','addAddr()'),
+orders:()=>'<h2>Track orders</h2>'+orders.map(o=>box(`Order #${o.id}, Rs. ${o.paid}<br><b class="tag">${o.status}</b>${o.time?'<br>For '+o.time:''}`)).join(''),
+complaint:()=>'<h2>File a complaint</h2>'+sel('co',orders.filter(o=>o.status=='Delivered').map(o=>o.id))+sel('ca',['Late delivery','Wrong item','Missing item','Poor quality'])+'<textarea id="de" placeholder="What went wrong?" aria-label="Description"></textarea>'+btn('File complaint','file()')+complaints.map(c=>box(`Order #${c.o.id}: ${c.cat}<br><b class="tag">${c.status}</b> ${esc(c.note)}`)).join(''),
+admin:()=>'<h2>Complaints</h2>'+(complaints.map((c,i)=>box(`Order #${c.o.id}, paid Rs. ${c.o.paid}<br>${c.cat}: ${esc(c.text)}<br><b class="tag">${c.status}</b> ${esc(c.note)}`+(c.status=='Open'?inp('r'+i,'Refund amount','number')+btn('Approve refund',`refund(${i})`)+inp('w'+i,'Rejection reason')+btn('Reject complaint',`reject(${i})`,'ghost'):''))).join('')||box('No complaints yet. File one as a customer.'))+box('New restaurant: Slice Station'+btn(approved.includes(2)?'Approved':'Approve restaurant','approve()')),
+deals:()=>'<h2>Manage deals</h2>'+inp('t','Deal title')+inp('p','Discount % (5 to 50)','number')+'<label>Start</label>'+inp('s','Start','date')+'<label>End</label>'+inp('e','End','date')+btn('Save deal','addDeal()')+deals.map((d,i)=>box(`<b>${esc(d.t)}</b>, ${d.p}%<br>${!d.on?'Deactivated':active(d)?'Active':'Not active now'}`+btn(d.on?'Deactivate':'Activate',`deals[${i}].on=!deals[${i}].on;draw()`))).join(''),
+rider:()=>'<h2>My deliveries</h2>'+orders.map((o,i)=>box(`Order #${o.id}: <b class="tag">${o.status}</b>`+(o.status!='Delivered'?btn(o.status=='Picked up'?'Mark delivered':'Mark picked up',`move(${i})`):''))).join('')
+};
+const data={cart,addresses,complaints,deals,orders,approved};
+function draw(){try{data.cart=cart;localStorage.setItem('g8',JSON.stringify(data))}catch(e){}const s=location.hash.slice(1),k=role&&screens[s]?s:'login';$('view').innerHTML=screens[k]();const ic={restaurants:'🏠',menu:'🍽️',cart:'🛒',addresses:'📍',orders:'📦',complaint:'💬',deals:'🏷️',admin:'🛡️',rider:'🛵'};$('nav').innerHTML=k=='login'?'':(tabs[role]||[]).map(t=>`<a class="${t==k?'on':''}" href="#${t}"><i>${ic[t]}${t=='cart'&&cart.length?`<em>${cart.length}</em>`:''}</i>${t[0].toUpperCase()+t.slice(1)}</a>`).join('')}
+function say(m){draw();$('msg').textContent=m;setTimeout(()=>$('msg').textContent='',2500)}
+function enter(r){role=r;location.hash=tabs[r][0]}
+function addAddr(){if(!v('na'))return $('msg').textContent='Enter an address.';if(addresses.length>=5)return $('msg').textContent='You can save only 5 addresses.';addresses.push(v('na'));say('Address saved')}
+function place(){if(!addresses.length)return $('msg').textContent='Save an address first.';const d=v('dt');if(d){const g=new Date(d)-Date.now();if(g<H||g>72*H)return $('msg').textContent='Schedule 1 hour to 3 days ahead.'}orders.push({id:101+orders.length,paid:sum()-off(),status:d?'Scheduled':'Placed',time:d.replace('T',' ')});cart=[];applied=null;say('Order placed')}
+function file(){const o=orders.find(x=>x.id==v('co'));if(!o||!v('de'))return $('msg').textContent='Choose a delivered order and describe the problem.';if(Date.now()-o.at>24*H)return $('msg').textContent='The 24 hour limit has passed.';if(complaints.some(c=>c.o.id==o.id))return $('msg').textContent='This order already has a complaint.';complaints.push({o,cat:v('ca'),text:v('de'),status:'Open',note:''});say('Complaint filed')}
+function refund(i){const c=complaints[i],a=+v('r'+i);if(!(a>0&&a<=c.o.paid))return $('msg').textContent='Refund must be between Rs. 1 and the amount paid.';c.status='Resolved';c.note='Refund Rs. '+a;say('Customer notified of refund')}
+function reject(i){const r=v('w'+i);if(!r)return $('msg').textContent='Give a reason.';complaints[i].status='Rejected';complaints[i].note=r;say('Customer notified of rejection')}
+function addDeal(){const p=+v('p'),s=new Date(v('s')+'T00:00'),e=new Date(v('e')+'T23:59');if(!v('t')||!v('s')||!v('e'))return $('msg').textContent='Fill in all fields.';if(p<5||p>50)return $('msg').textContent='Discount must be 5% to 50%.';if(e<s||e-s>30*24*H)return $('msg').textContent='A deal can run 1 to 30 days.';deals.push({t:v('t'),p,s:+s,e:+e,on:true});say('Deal saved')}
+function move(i){const o=orders[i];o.status=o.status=='Picked up'?'Delivered':'Picked up';if(o.status=='Delivered')o.at=Date.now();say('Status updated')}
+try{const d=JSON.parse(localStorage.getItem('g8'));if(d){cart=d.cart;for(const k of ['addresses','complaints','deals','orders','approved'])data[k].splice(0,data[k].length,...(d[k]||data[k]))}}catch(e){}
+onhashchange=()=>{$('msg').textContent='';draw()};draw();
+</script></body></html>
